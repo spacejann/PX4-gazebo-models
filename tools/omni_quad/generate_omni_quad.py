@@ -75,6 +75,10 @@ P = dict(
     m_servo=0.023, servo_box=(0.012, 0.023, 0.0273),
     servo_torque=0.49,        # N m (5.0 kg cm at 7.4 V)
     servo_speed=20.94,        # rad/s
+    servo_kp=1.0,             # N m/rad, sim servo loop (~90 rad/s bandwidth on ~1.2e-4 kg m^2)
+    servo_kd=0.023,           # N m s/rad, = stall torque / no-load speed
+    servo_ki=2.0,             # N m/(rad s)
+    servo_imax=0.2,           # N m, integrator clamp
 
     # --- DAT gimbal ----------------------------------------------------------
     m_gimbal=0.160,           # kg per gimbal incl. both servos (table 3.2)
@@ -376,13 +380,16 @@ def joint_xml(name, parent, child, axis):
 
 
 def servo_plugin(joint, k):
-    # Velocity-command mode: the joint slews to the target at up to the servo's
-    # no-load speed (first-order model of a hobby servo).
+    # Torque-limited PD(+I) position servo. The force limit is the servo stall torque;
+    # with that limit the damping term caps the slew rate near the servo's no-load
+    # speed (0.49 N m / 0.023 N m s/rad = 21 rad/s). The integrator removes the
+    # steady error from gravity and motor reaction torque.
+    # (Velocity-command mode was dropped: joints could overshoot to a limit and stick there.)
     return ('    <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">\n'
             f'      <joint_name>{joint}</joint_name>\n      <sub_topic>servo_{k}</sub_topic>\n'
-            '      <use_velocity_commands>true</use_velocity_commands>\n'
-            '      <p_gain>40</p_gain><i_gain>0</i_gain><d_gain>0</d_gain>\n'
-            f'      <cmd_max>{f(P["servo_speed"])}</cmd_max><cmd_min>{f(-P["servo_speed"])}</cmd_min>\n'
+            f'      <p_gain>{f(P["servo_kp"])}</p_gain><i_gain>{f(P["servo_ki"])}</i_gain><d_gain>{f(P["servo_kd"])}</d_gain>\n'
+            f'      <i_max>{f(P["servo_imax"])}</i_max><i_min>{f(-P["servo_imax"])}</i_min>\n'
+            f'      <cmd_max>{f(P["servo_torque"])}</cmd_max><cmd_min>{f(-P["servo_torque"])}</cmd_min>\n'
             '    </plugin>\n')
 
 

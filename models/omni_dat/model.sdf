@@ -522,58 +522,58 @@
     <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
       <joint_name>ring_0_eta_joint</joint_name>
       <sub_topic>servo_0</sub_topic>
-      <use_velocity_commands>true</use_velocity_commands>
-      <p_gain>40</p_gain><i_gain>0</i_gain><d_gain>0</d_gain>
-      <cmd_max>20.94</cmd_max><cmd_min>-20.94</cmd_min>
+      <p_gain>1</p_gain><i_gain>2</i_gain><d_gain>0.023</d_gain>
+      <i_max>0.2</i_max><i_min>-0.2</i_min>
+      <cmd_max>0.49</cmd_max><cmd_min>-0.49</cmd_min>
     </plugin>
     <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
       <joint_name>ring_1_eta_joint</joint_name>
       <sub_topic>servo_1</sub_topic>
-      <use_velocity_commands>true</use_velocity_commands>
-      <p_gain>40</p_gain><i_gain>0</i_gain><d_gain>0</d_gain>
-      <cmd_max>20.94</cmd_max><cmd_min>-20.94</cmd_min>
+      <p_gain>1</p_gain><i_gain>2</i_gain><d_gain>0.023</d_gain>
+      <i_max>0.2</i_max><i_min>-0.2</i_min>
+      <cmd_max>0.49</cmd_max><cmd_min>-0.49</cmd_min>
     </plugin>
     <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
       <joint_name>ring_2_eta_joint</joint_name>
       <sub_topic>servo_2</sub_topic>
-      <use_velocity_commands>true</use_velocity_commands>
-      <p_gain>40</p_gain><i_gain>0</i_gain><d_gain>0</d_gain>
-      <cmd_max>20.94</cmd_max><cmd_min>-20.94</cmd_min>
+      <p_gain>1</p_gain><i_gain>2</i_gain><d_gain>0.023</d_gain>
+      <i_max>0.2</i_max><i_min>-0.2</i_min>
+      <cmd_max>0.49</cmd_max><cmd_min>-0.49</cmd_min>
     </plugin>
     <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
       <joint_name>ring_3_eta_joint</joint_name>
       <sub_topic>servo_3</sub_topic>
-      <use_velocity_commands>true</use_velocity_commands>
-      <p_gain>40</p_gain><i_gain>0</i_gain><d_gain>0</d_gain>
-      <cmd_max>20.94</cmd_max><cmd_min>-20.94</cmd_min>
+      <p_gain>1</p_gain><i_gain>2</i_gain><d_gain>0.023</d_gain>
+      <i_max>0.2</i_max><i_min>-0.2</i_min>
+      <cmd_max>0.49</cmd_max><cmd_min>-0.49</cmd_min>
     </plugin>
     <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
       <joint_name>sphere_0_phi_joint</joint_name>
       <sub_topic>servo_4</sub_topic>
-      <use_velocity_commands>true</use_velocity_commands>
-      <p_gain>40</p_gain><i_gain>0</i_gain><d_gain>0</d_gain>
-      <cmd_max>20.94</cmd_max><cmd_min>-20.94</cmd_min>
+      <p_gain>1</p_gain><i_gain>2</i_gain><d_gain>0.023</d_gain>
+      <i_max>0.2</i_max><i_min>-0.2</i_min>
+      <cmd_max>0.49</cmd_max><cmd_min>-0.49</cmd_min>
     </plugin>
     <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
       <joint_name>sphere_1_phi_joint</joint_name>
       <sub_topic>servo_5</sub_topic>
-      <use_velocity_commands>true</use_velocity_commands>
-      <p_gain>40</p_gain><i_gain>0</i_gain><d_gain>0</d_gain>
-      <cmd_max>20.94</cmd_max><cmd_min>-20.94</cmd_min>
+      <p_gain>1</p_gain><i_gain>2</i_gain><d_gain>0.023</d_gain>
+      <i_max>0.2</i_max><i_min>-0.2</i_min>
+      <cmd_max>0.49</cmd_max><cmd_min>-0.49</cmd_min>
     </plugin>
     <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
       <joint_name>sphere_2_phi_joint</joint_name>
       <sub_topic>servo_6</sub_topic>
-      <use_velocity_commands>true</use_velocity_commands>
-      <p_gain>40</p_gain><i_gain>0</i_gain><d_gain>0</d_gain>
-      <cmd_max>20.94</cmd_max><cmd_min>-20.94</cmd_min>
+      <p_gain>1</p_gain><i_gain>2</i_gain><d_gain>0.023</d_gain>
+      <i_max>0.2</i_max><i_min>-0.2</i_min>
+      <cmd_max>0.49</cmd_max><cmd_min>-0.49</cmd_min>
     </plugin>
     <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
       <joint_name>sphere_3_phi_joint</joint_name>
       <sub_topic>servo_7</sub_topic>
-      <use_velocity_commands>true</use_velocity_commands>
-      <p_gain>40</p_gain><i_gain>0</i_gain><d_gain>0</d_gain>
-      <cmd_max>20.94</cmd_max><cmd_min>-20.94</cmd_min>
+      <p_gain>1</p_gain><i_gain>2</i_gain><d_gain>0.023</d_gain>
+      <i_max>0.2</i_max><i_min>-0.2</i_min>
+      <cmd_max>0.49</cmd_max><cmd_min>-0.49</cmd_min>
     </plugin>
     <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
       <joint_name>ring_0_eta_joint</joint_name>
