@@ -54,13 +54,23 @@ MESHES = os.path.join(MODELS, 'omni_dat', 'meshes')
 P = dict(
     # --- Frame: Holybro X500 V2 (thesis sec. 3.1) ---------------------------
     arm_z=0.024,              # m, arm tube centreline above base_link origin (x500_base model)
-    arm_end_radius=0.255,     # m, confirmed by Jann 2026-12-06: distance from the frame centre to the end of the
-                              #    carbon arm tube (bottom of the clamp bore). X500 V2 motor
-                              #    centres are at 0.25 m (500 mm wheelbase); tube ends ~5 mm further.
-    m_hub=1.205,              # kg, 610+500+40+175+30+170 g (table 3.2) minus arms and gear below
-    hub_box=(0.15, 0.15, 0.07),   # m, ESTIMATE lumped hub/battery envelope
-    m_arm=0.050,              # kg each, ESTIMATE carbon arm (part of the 610 g frame)
-    m_gear=0.060,             # kg each skid, ESTIMATE (part of the 610 g frame)
+    # Holybro X500 V2 frame CAD (Holybro STEP, converted by x500_step_to_mesh.py into
+    # meshes/x500v2_frame.stl + x500v2_frame_parts.json; mesh origin = bottom-plate underside centre)
+    frame_tube_axis_z=0.016,  # m, arm tube axis above the mesh origin (CAD)
+    arm_end_radius=0.22915,   # m, end of the 162 mm carbon arm tube from the frame centre (CAD)
+    m_frame=0.610,            # kg, structural frame (table 3.2). CAD parts without the motor mounts,
+                              #    weighted by the material densities below, scaled to this mass.
+    frame_density={           # g/cm^3, relative weights for the CAD parts (by part-name prefix)
+        'carbon': 1.55, 'nylon': 1.30, 'foam': 0.12, 'steel': 7.85, 'alu': 2.70, 'pcb': 1.90,
+    },
+    # Electronics and battery (table 3.2), placed on the frame parts that carry them (ESTIMATE positions)
+    payload=[  # name, kg, centre (x, y, z above mesh origin) m, box size m
+        ('battery 4S',        0.500, (0.000, 0.0, -0.0660), (0.140, 0.045, 0.035)),  # under battery pad
+        ('flight computer',   0.175, (-0.099, 0.0, -0.0430), (0.090, 0.060, 0.030)), # rear platform plate
+        ('flight controller', 0.040, (0.000, 0.0, 0.0395), (0.045, 0.045, 0.015)),   # top plate
+        ('communications',    0.030, (-0.050, 0.0, 0.0400), (0.040, 0.030, 0.015)),  # top plate
+        ('misc (ESCs, wiring, PM)', 0.170, (0.000, 0.0, 0.0160), (0.120, 0.120, 0.025)),  # between plates
+    ],
 
     # --- Propulsion: 2216-920KV + 1045 prop, 75 g per rotor (table 3.2) -----
     m_motor=0.062, m_prop=0.013, prop_diam=0.254,
@@ -132,6 +142,32 @@ PARTS = {k: mesh_props(load_stl(os.path.join(MESHES, f))) for k, f in
 PRINTED_VOLUME = sum(p[0] for p in PARTS.values()) + P['platform_volume']
 PRINTED_MASS = P['m_gimbal'] - 2 * P['m_servo'] - P['m_hardware']
 RHO = PRINTED_MASS / PRINTED_VOLUME     # effective density of the printed PAHT-CF parts
+
+
+FRAME_MATERIAL = [   # part-name prefix -> material (X500 STEP part names)
+    (('TOP-PLATE', 'BOTTOM-PLATE', 'HMX5V-GUAN', 'GUAN-CHENG', 'CARBON-FIBER', 'PLATFORM-PLAT',
+      'BATTERY-MOUNTING'), 'carbon'),
+    (('JIAO-EVA', 'BATTERY-PAD'), 'foam'),
+    (('GB70', 'M3-', 'M25-', 'LM-M3'), 'steel'),
+    (('ZSLM',), 'alu'),
+    (('PCB', 'BM06'), 'pcb'),
+]
+
+
+def frame_props():
+    """Mass, CoM (model frame) and inertia of the X500 frame CAD, scaled to m_frame."""
+    import json
+    data = json.load(open(os.path.join(MESHES, 'x500v2_frame_parts.json')))
+    off = np.array([0, 0, P['arm_z'] - P['frame_tube_axis_z']])
+    parts, raw = [], 0.0
+    for nm, d in data.items():
+        mat = next((m for pre, m in FRAME_MATERIAL if nm.startswith(pre)), 'nylon')
+        rho = P['frame_density'][mat] * 1e3                     # kg/m^3
+        V = d['volume_mm3'] * 1e-9
+        parts.append((rho * V, np.array(d['centroid_mm']) * 1e-3 + off, rho * np.array(d['inertia_per_density_mm5']) * 1e-15))
+        raw += rho * V
+    k = P['m_frame'] / raw
+    return [(m * k, c, I * k) for m, c, I in parts], raw
 
 
 def part(name, cad_ref_mm, R, g):
@@ -234,9 +270,14 @@ def sensors_from_x500():
     return '      ' + txt[start:end] + '\n'
 
 
-def x500_collisions():
-    blocks = re.findall(r'<collision name="base_link_collision_\d+">.*?</collision>', x500_text(), re.S)
-    return ''.join('      ' + b + '\n' for b in blocks)
+def frame_collisions(fz):
+    """Simple collision shapes from the X500 CAD: plate stack and the two landing skids (incl. foam feet)."""
+    surf = '<surface><contact><ode><min_depth>0.001</min_depth><max_vel>0</max_vel></ode></contact><friction><ode/></friction></surface>'
+    c = f'      <collision name="body_collision">{pose((0, 0, fz + 0.016))}<geometry>{g_box((0.144, 0.144, 0.032))}</geometry>{surf}</collision>\n'
+    for k, y in enumerate((-0.120, 0.120)):
+        c += (f'      <collision name="skid_collision_{k}">{pose((0, y, fz - 0.2058))}'
+              f'<geometry>{g_box((0.254, 0.022, 0.019))}</geometry>{surf}</collision>\n')
+    return c
 
 
 def gimbal_centre(u):
@@ -260,18 +301,17 @@ def build(kind):
     name = f'omni_{kind}'
     za = P['arm_z']
     links, joints, plugins, base_parts = [], [], [], []
-    base_vis = ('      <visual name="frame_visual"><pose>0 0 .025 0 0 3.141592654</pose><geometry><mesh>'
-                '<uri>model://x500_base/meshes/NXP-HGD-CF.dae</uri></mesh></geometry></visual>\n')
-
-    base_parts.append((P['m_hub'], (0, 0, 0.01), I_box(P['m_hub'], *P['hub_box'])))
-    for psi_d in PSI_DEG:
-        psi = math.radians(psi_d)
-        u = np.array([math.cos(psi), math.sin(psi), 0])
-        L = P['arm_end_radius'] - 0.03
-        Ia = np.diag([0, P['m_arm'] * L**2 / 12, P['m_arm'] * L**2 / 12])
-        base_parts.append((P['m_arm'], u * (0.03 + L / 2) + np.array([0, 0, za]), rotz(psi) @ Ia @ rotz(psi).T))
-    for y in (-0.132, 0.132):
-        base_parts.append((P['m_gear'], (0, y, -0.2195), I_box(P['m_gear'], 0.25, 0.015, 0.015)))
+    fz = P['arm_z'] - P['frame_tube_axis_z']
+    base_vis = (f'      <visual name="frame_visual">{pose((0, 0, fz))}<geometry>{g_mesh("x500v2_frame.stl")}</geometry>'
+                '<material><ambient>0.12 0.12 0.12 1</ambient><diffuse>0.15 0.15 0.15 1</diffuse>'
+                '<specular>0.3 0.3 0.3 1</specular></material></visual>\n')
+    fparts, _ = frame_props()
+    base_parts += fparts
+    for nm, m, c, size in P['payload']:
+        cm = np.array(c) + [0, 0, fz]
+        base_parts.append((m, cm, I_box(m, *size)))
+        base_vis += visual('payload_' + re.sub(r'\W+', '_', nm.split(' (')[0]), cm, (0, 0, 0), g_box(size), 'servo')
+    base_col = frame_collisions(fz)
 
     eta_joints, phi_joints = [], []
     m_plat = RHO * P['platform_volume']
@@ -353,7 +393,7 @@ def build(kind):
 
     m_b, com_b, I_b = composite(base_parts, (0, 0, 0))
     base = ('    <link name="base_link">\n' + inertial_xml(m_b, com_b, I_b) + '      <gravity>true</gravity>\n'
-            + base_vis + x500_collisions() + sensors_from_x500() + '    </link>\n')
+            + base_vis + base_col + sensors_from_x500() + '    </link>\n')
 
     title = ('dual-axes tilt (DAT)' if kind == 'dat' else
              'single-axis mode of the DAT hardware (lateral axis locked)')
