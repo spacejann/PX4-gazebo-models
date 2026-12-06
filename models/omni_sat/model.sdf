@@ -296,7 +296,7 @@
         <dynamics><damping>0.0005</damping><spring_reference>0</spring_reference><spring_stiffness>0</spring_stiffness></dynamics>
       </axis>
     </joint>
-    <joint name="sphere_0_phi_joint" type="fixed"><parent>ring_0</parent><child>sphere_0</child></joint>
+    <joint name="sphere_0_beta_joint" type="fixed"><parent>ring_0</parent><child>sphere_0</child></joint>
     <joint name="rotor_0_joint" type="revolute">
       <parent>sphere_0</parent><child>rotor_0</child>
       <axis><xyz>0 0 1</xyz><limit><lower>-1e+16</lower><upper>1e+16</upper></limit><dynamics><spring_reference>0</spring_reference><spring_stiffness>0</spring_stiffness></dynamics></axis>
@@ -309,7 +309,7 @@
         <dynamics><damping>0.0005</damping><spring_reference>0</spring_reference><spring_stiffness>0</spring_stiffness></dynamics>
       </axis>
     </joint>
-    <joint name="sphere_1_phi_joint" type="fixed"><parent>ring_1</parent><child>sphere_1</child></joint>
+    <joint name="sphere_1_beta_joint" type="fixed"><parent>ring_1</parent><child>sphere_1</child></joint>
     <joint name="rotor_1_joint" type="revolute">
       <parent>sphere_1</parent><child>rotor_1</child>
       <axis><xyz>0 0 1</xyz><limit><lower>-1e+16</lower><upper>1e+16</upper></limit><dynamics><spring_reference>0</spring_reference><spring_stiffness>0</spring_stiffness></dynamics></axis>
@@ -322,7 +322,7 @@
         <dynamics><damping>0.0005</damping><spring_reference>0</spring_reference><spring_stiffness>0</spring_stiffness></dynamics>
       </axis>
     </joint>
-    <joint name="sphere_2_phi_joint" type="fixed"><parent>ring_2</parent><child>sphere_2</child></joint>
+    <joint name="sphere_2_beta_joint" type="fixed"><parent>ring_2</parent><child>sphere_2</child></joint>
     <joint name="rotor_2_joint" type="revolute">
       <parent>sphere_2</parent><child>rotor_2</child>
       <axis><xyz>0 0 1</xyz><limit><lower>-1e+16</lower><upper>1e+16</upper></limit><dynamics><spring_reference>0</spring_reference><spring_stiffness>0</spring_stiffness></dynamics></axis>
@@ -335,7 +335,7 @@
         <dynamics><damping>0.0005</damping><spring_reference>0</spring_reference><spring_stiffness>0</spring_stiffness></dynamics>
       </axis>
     </joint>
-    <joint name="sphere_3_phi_joint" type="fixed"><parent>ring_3</parent><child>sphere_3</child></joint>
+    <joint name="sphere_3_beta_joint" type="fixed"><parent>ring_3</parent><child>sphere_3</child></joint>
     <joint name="rotor_3_joint" type="revolute">
       <parent>sphere_3</parent><child>rotor_3</child>
       <axis><xyz>0 0 1</xyz><limit><lower>-1e+16</lower><upper>1e+16</upper></limit><dynamics><spring_reference>0</spring_reference><spring_stiffness>0</spring_stiffness></dynamics></axis>

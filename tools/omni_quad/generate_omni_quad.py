@@ -3,15 +3,15 @@
 Generate Gazebo Harmonic SDF models of the omnidirectional quadrotor with
 dual-axes gimballed rotors (J. Cristobal, MASc thesis, TMU 2025):
 
-  omni_dat : dual-axes tilt (DAT), 4 motors + 8 servos (eta and phi per rotor)
-  omni_sat : the SAME DAT hardware run in single-axis mode: the lateral (phi)
+  omni_dat : dual-axes tilt (DAT), 4 motors + 8 servos (eta and beta per rotor)
+  omni_sat : the SAME DAT hardware run in single-axis mode: the lateral (beta)
              axis is locked at 0 and only the 4 eta servos are driven.
 
 Geometry, visuals and mass properties of the gimbal come from the DAT CAD
 parts (models/omni_dat/meshes/*.stl, millimetres):
   clamp_square_3_v22.stl  base clamp (Fig 3.2.1)        -> fixed to the arm
   first_dof_2_v8.stl      rotating platform ring (3.2.2) -> eta joint
-  second_dof_v16.stl      rotating platform sphere (3.2.3) -> phi joint
+  second_dof_v16.stl      rotating platform sphere (3.2.3) -> beta joint
 Each part's volume, centroid and inertia are integrated from its mesh, then
 scaled with one effective print density so the gimbal totals the thesis BOM
 mass (160 g, table 3.2).
@@ -25,13 +25,13 @@ Conventions (thesis Ch. 4, eq. 4.6 and 4.8):
   * Rotor frame R_i = Rz(psi_i), x_R along the arm (outward), y_R lateral.
     psi = 315, 135, 45, 225 deg for thesis rotors 1..4 = PX4 motors 1..4
     (front-right, rear-left, front-left, rear-right).
-  * Thrust in R_i: f = T [-sin(phi), cos(phi) sin(eta), cos(phi) cos(eta)].
-    eta: ring about the arm axis, phi: sphere about the lateral axis.
-    Joint axes are -x_R (eta) and -y_R (phi) so that a positive command gives
+  * Thrust in R_i: f = T [-sin(beta), cos(beta) sin(eta), cos(beta) cos(eta)].
+    eta: ring about the arm axis, beta: sphere about the lateral axis.
+    Joint axes are -x_R (eta) and -y_R (beta) so that a positive command gives
     the thesis' positive angle.
   * Servo topics (PX4 gz_bridge, /model/<name>/servo_k):
       servo_0..3 -> eta_1..4 (SIM_GZ_SV_FUNC1..4, thesis "servos 1-4")
-      servo_4..7 -> phi_1..4 (SIM_GZ_SV_FUNC5..8, thesis "servos 5-8", DAT only)
+      servo_4..7 -> beta_1..4 (SIM_GZ_SV_FUNC5..8, thesis "servos 5-8", DAT only)
   * CAD part frame: x lateral, y along the arm (outward), z up. The clamp's arm
     bore axis is x=0, z=-60 mm, the bore ends at y=-45 mm, and the gimbal
     centre (where both tilt axes meet) is (0, 65, 0) mm.
@@ -313,7 +313,7 @@ def build(kind):
         base_vis += visual('payload_' + re.sub(r'\W+', '_', nm.split(' (')[0]), cm, (0, 0, 0), g_box(size), 'servo')
     base_col = frame_collisions(fz)
 
-    eta_joints, phi_joints = [], []
+    eta_joints, beta_joints = [], []
     m_plat = RHO * P['platform_volume']
     for i, psi_d in enumerate(PSI_DEG):
         psi = math.radians(psi_d)
@@ -344,7 +344,7 @@ def build(kind):
         joints.append(joint_xml(jn, 'base_link', rl, -u))
         eta_joints.append(jn)
 
-        # ---- sphere (phi): sphere + servo 2 (inside) + rotor platform + motor ----
+        # ---- sphere (beta): sphere + servo 2 (inside) + rotor platform + motor ----
         top = P['cad_sphere_top'] * 1e-3
         plat_c = g + (top + P['platform_h'] / 2) * ez
         mc = g + (top + P['platform_h'] + P['motor_h'] / 2) * ez
@@ -358,10 +358,10 @@ def build(kind):
         vis += visual(f'{sl}_platform', plat_c - g, (0, 0, 0), g_cyl(0.02, P['platform_h']), 'paht')
         vis += visual(f'{sl}_motor', mc - g, (0, 0, 0), g_cyl(P['motor_r'], P['motor_h']), 'motor')
         links.append(f'    <link name="{sl}">\n      {pose(g)}\n' + inertial_xml(m, com, I) + vis + '    </link>\n')
-        jn = f'sphere_{i}_phi_joint'
+        jn = f'sphere_{i}_beta_joint'
         if kind == 'dat':
             joints.append(joint_xml(jn, rl, sl, -v))
-            phi_joints.append(jn)
+            beta_joints.append(jn)
         else:   # single-axis mode: lateral axis locked at 0
             joints.append(f'    <joint name="{jn}" type="fixed"><parent>{rl}</parent><child>{sl}</child></joint>\n')
 
@@ -385,10 +385,10 @@ def build(kind):
                       '    </joint>\n')
         plugins.append(motor_plugin(i))
 
-    for k, jn in enumerate(eta_joints + phi_joints):
+    for k, jn in enumerate(eta_joints + beta_joints):
         plugins.append(servo_plugin(jn, k))
     plugins.append('    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">\n'
-                   + ''.join(f'      <joint_name>{j}</joint_name>\n' for j in eta_joints + phi_joints) + '    </plugin>\n')
+                   + ''.join(f'      <joint_name>{j}</joint_name>\n' for j in eta_joints + beta_joints) + '    </plugin>\n')
     plugins.append('    <plugin filename="MotorFailurePlugin" name="gz::sim::systems::MotorFailureSystem"/>\n')
 
     m_b, com_b, I_b = composite(base_parts, (0, 0, 0))
