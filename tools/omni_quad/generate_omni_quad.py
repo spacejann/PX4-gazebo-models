@@ -54,7 +54,7 @@ MESHES = os.path.join(MODELS, 'omni_dat', 'meshes')
 P = dict(
     # --- Frame: Holybro X500 V2 (thesis sec. 3.1) ---------------------------
     arm_z=0.024,              # m, arm tube centreline above base_link origin (x500_base model)
-    arm_end_radius=0.255,     # m, ESTIMATE: distance from the frame centre to the end of the
+    arm_end_radius=0.255,     # m, confirmed by Jann 2026-12-06: distance from the frame centre to the end of the
                               #    carbon arm tube (bottom of the clamp bore). X500 V2 motor
                               #    centres are at 0.25 m (500 mm wheelbase); tube ends ~5 mm further.
     m_hub=1.205,              # kg, 610+500+40+175+30+170 g (table 3.2) minus arms and gear below
